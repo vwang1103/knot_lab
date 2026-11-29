@@ -1,0 +1,346 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{enumitem,booktabs,array,graphicx,adjustbox,pdflscape}
+\usepackage[font=small,labelfont=bf]{caption}
+\setlist{itemsep=2pt,topsep=3pt}
+\newtheorem{proposition}{Proposition}
+\newcommand{\tab}[1]{\begin{adjustbox}{max width=\textwidth}\input{tables/#1}\end{adjustbox}}
+\newcommand{\Pk}{P(\text{knotted})}
+
+\title{MATH 304 / CMOR 451: Results}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\vspace{-3em}
+
+\section*{Summary of answers}
+
+All estimates are in percent with 95\% Wilson intervals, as specified in the experiment plan.
+
+\begin{enumerate}[leftmargin=*,label=(\roman*)]
+  \item \textbf{Genus.} At $r/R = 0.5$, going from the sphere to the torus lowers $\Pk$ by about 19\%
+  (from 1.922 to 1.542 at $n=7$, from 3.887 to 3.165 at $n=8$). Going on to the double and triple torus lowers it only
+  a little more: the triple torus is 2.1\% ($n=7$) and 0.75\% ($n=8$) below the torus. The mix of knot types also shifts
+  from the sphere to the torus, where knots other than the trefoil make up a smaller share of the knots, but the mix is the
+  same for $g = 1, 2, 3$.
+  \item \textbf{Shape.} On the torus, $\Pk$ is U shaped in $r/R$. It is about 80\% of the sphere value at its minimum,
+  which lies between $r/R = 0.2$ and $0.7$ and is not resolved further by the grid. It rises to 92.5\% ($n=7$) and 93.2\%
+  ($n=8$) of the sphere value at the horn torus, $r/R = 1$. As $r/R \to 0$ it converges to the value of a cylinder model
+  (Proposition~\ref{prop:thin}): 1.647 at $n=7$ and 3.396 at $n=8$. The share of knots other than the trefoil moves
+  together with $\Pk$.
+  \item \textbf{Pattern in $g$ at fixed shape.} At $r/R = 0.5$, $\Pk$ does not increase with $g$: a large drop from
+  $g=0$ to $g=1$, then small decreases. The change from $g=1$ to $g=3$ is a small fraction of the change across torus shapes
+  (one seventh at $n=7$, one twentieth at $n=8$). The plan varies $g = 2, 3$ at a single shape only, so we cannot say whether this pattern holds at other shapes.
+\end{enumerate}
+
+\section{What was run}
+
+We ran the 35 distinct configurations of the experiment plan: row V; the sphere, double torus and triple torus at
+$r/R = 0.5$; and the torus at 14 ratios, each for $n = 7$ and $8$. The torus at $r/R = 0.5$ serves both (i) and (ii).
+In total we simulated 213.1 million polygons, which took 90 minutes on two CPU cores.
+
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Sampling.} Torus points use inverse CDF sampling of the tube angle. Double and triple torus points: pick one
+  of the $g$ equal area tori uniformly, sample it area uniformly, and discard points inside another tube. This is exactly
+  area uniform on the boundary of the $r$ neighborhood of the circles.
+  \item \textbf{Classification.} A polygon with Casson invariant $c_2 = 0$ is an unknot, since every knot on Calvo's lists
+  for $n \le 8$ has $c_2 \neq 0$. Every other polygon is identified by the Jones polynomial of its simplified diagram,
+  looked up in a table of all prime knots up to 8 crossings, their mirrors, and the composites. As a cross check, the
+  identified knot's $c_2$ must equal the polygon's $c_2$.
+  \item \textbf{Stopping rule.} Batches of $10^5$ polygons until the rarest knot type observed has relative half width at
+  most 5\%, capped at $10^7$. Every $n=7$ configuration stopped by the rule, at 2.0 to 2.9 million polygons, with $4_1$ as
+  the rarest type. Every $n=8$ configuration reached the cap (Section~\ref{sec:mc}).
+  \item \textbf{Common random numbers.} The torus sweep uses the same uniforms at every ratio. Neighbouring ratios are
+  compared through paired differences over the polygons both runs share.
+\end{itemize}
+
+Mirror images are recorded separately (Appendix~\ref{app:counts}). Where we pool a knot with its mirror image we say so;
+this is justified because every surface here is invariant under the reflection $z \mapsto -z$, so $P(K) = P(K^*)$ exactly.
+
+\section{Validation}
+
+\begin{table}[htbp]
+\centering
+\tab{validation}
+\caption{Row V and agreement with the earlier sphere study, which used independent random numbers.}
+\label{tab:validation}
+\end{table}
+
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Row V} reproduces the exact value $P(3_1) = 1/(16\pi^2)$ (Table~\ref{tab:validation}), so the rest of the
+  plan was run.
+  \item \textbf{Sphere at $n = 7, 8$} agrees with our earlier independent study ($z = 0.36$ and $1.20$).
+  \item \textbf{Classification.} For all 6,484,501 knotted polygons, the identified knot's $c_2$ equals the polygon's
+  $c_2$. No knot type outside Calvo's lists appeared among the 213.1 million polygons. In particular there is no $8_{18}$
+  among the $1.7 \times 10^8$ octagons. It would have been caught: $8_{18}$ has $c_2 = -1$ and is in the lookup table.
+  \item \textbf{Mirror symmetry.} Of 149 binomial tests of $P(K) = P(K^*)$ (one per chiral pair and configuration), 3 have
+  $p < 0.05$, against 7.5 expected by chance; the smallest $p$ is 0.014.
+  \item \textbf{Samplers.} For the torus at $r/R = 0.01$, $0.5$ and $1$, Kolmogorov Smirnov tests of both angles against
+  their exact distributions give $p$ between 0.16 and 0.98. Double and triple torus points lie on the surface to within
+  $10^{-15}$, and their mean $x$ coordinate matches the mirror symmetry of the surface ($z$ scores $+0.48$ and $-0.27$).
+\end{itemize}
+
+\section{Experiment (i): genus at $r/R = 0.5$}
+
+\paragraph{Answer.} The sphere to torus step lowers $\Pk$ by 19.7\% ($n=7$) and 18.6\% ($n=8$). Beyond the torus,
+$\Pk$ decreases only slightly with genus (Tables~\ref{tab:genus} and~\ref{tab:genusdiff}). The triple torus is 2.11\%
+below the torus at $n=7$ ($p = 0.0017$) and 0.75\% below at $n=8$ ($p = 0.0025$). The individual steps $g = 1 \to 2$ and
+$g = 2 \to 3$ are not significant on their own, except $g = 2 \to 3$ at $n=8$ ($p = 0.038$).
+
+\begin{table}[htbp]
+\centering
+\tab{genus_knotted}
+\caption{$\Pk$ (\%) by genus at $r/R = 0.5$; $m$ is the number of polygons.}
+\label{tab:genus}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\tab{genus_diff}
+\caption{Relative change in $\Pk$ between surfaces at $r/R = 0.5$, in percent of the second surface's value, with 95\%
+intervals (delta method on the log ratio) and two sided $p$ values. The surfaces use independent random numbers.}
+\label{tab:genusdiff}
+\end{table}
+
+\paragraph{Relative frequency of each knot type.} Tables~\ref{tab:genus7} and~\ref{tab:genus8} give $P(K)$ for every knot
+type. Table~\ref{tab:genusshares} gives the composition of the knotted polygons, $P(K \mid \text{knotted})$, with each knot
+pooled with its mirror image. Compared with the torus, the sphere has a larger share of knots other than the trefoil: at
+$n=8$, $4_1$ is 7.71\% of knots on the sphere versus 6.88\% on the torus, and $5_1$, $5_2$ and the 6 crossing knots are
+each a quarter to a third more common among the sphere's knots. A chi square test of homogeneity of the composition across
+$g = 0, 1, 2, 3$ rejects ($p = 0.0005$ at $n=7$, $p < 10^{-100}$ at $n=8$). The same test across $g = 1, 2, 3$ does not
+($p = 0.28$ and $0.59$). For the test at $n=8$, all knots with 6 or more crossings form one category.
+
+\begin{table}[htbp]
+\centering
+\tab{genus_types_n7}
+\caption{$P(K)$ (\%) at $n = 7$ by genus, $r/R = 0.5$.}
+\label{tab:genus7}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\tab{genus_types_n8}
+\caption{$P(K)$ (\%) at $n = 8$ by genus, $r/R = 0.5$. $K^*$ is the mirror image of the Rolfsen diagram $K$.
+The 6 crossing knots, the composites, $8_{19}$ and $8_{20}$ have counts from 0 to 93 (Appendix~\ref{app:counts}), so
+their intervals are wide.}
+\label{tab:genus8}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\tab{genus_shares}
+\caption{Composition of the knotted polygons, $P(K \mid \text{knotted})$ (\%), by genus at $r/R = 0.5$; each knot is
+pooled with its mirror image.}
+\label{tab:genusshares}
+\end{table}
+
+\section{Experiment (ii): torus shape}
+
+\paragraph{Answer.} $\Pk$ is a U shaped function of $r/R$ (Figure~\ref{fig:torus}, Table~\ref{tab:torus}):
+\begin{itemize}[leftmargin=*]
+  \item The thin limit $r/R \to 0$ exists. It is the cylinder model of Proposition~\ref{prop:thin}, with $\Pk = 1.647$
+  ($n=7$) and 3.396 ($n=8$), 85.7\% and 87.4\% of the sphere. The curve flattens as $r/R \to 0$: $r/R = 0.01$ and
+  $0.02$ cannot be distinguished.
+  \item $\Pk$ decreases to a minimum of about 80\% of the sphere value: 1.542 at $r/R = 0.5$ ($n=7$, where $r/R = 0.3$ is
+  indistinguishable) and 3.165 at $r/R = 0.5$ ($n=8$).
+  \item It then increases steadily to the horn torus, where $\Pk = 1.777$ ($n=7$) and 3.621 ($n=8$), 92.5\% and 93.2\% of
+  the sphere. This is 15.2\% and 14.4\% above the minimum. By Proposition~\ref{prop:cont}, the horn torus value is also the
+  limit as $r/R \to 1$.
+\end{itemize}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_torus.pdf}
+\caption{$\Pk$ on the torus against $r/R$, with 95\% Wilson intervals. Open marker at $r/R = 0$: cylinder limit.
+Gray triangles: double and triple torus, both at $r/R = 0.5$, offset horizontally for visibility. Dashed: sphere.}
+\label{fig:torus}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\tab{torus_knotted}
+\caption{$\Pk$ (\%) on the torus, and its ratio to the sphere value with a 95\% interval. The first row is the cylinder
+model of Proposition~\ref{prop:thin}, computed from the same random numbers as the torus runs.}
+\label{tab:torus}
+\end{table}
+
+\paragraph{Where is the minimum?} The paired differences between neighbouring ratios (Table~\ref{tab:paired}) are
+significant for every step except $0.01 \to 0.02$ (both $n$) and $0.3 \to 0.5$ ($n=7$). So $\Pk$ decreases up to
+$r/R = 0.3$ ($n=7$) or $0.5$ ($n=8$) and increases from $0.5$ on. The minimum lies in $(0.2, 0.7)$ for $n=7$ and in
+$(0.3, 0.7)$ for $n=8$. Adding ratios in that range would locate it more precisely, and with the same random numbers the
+new runs would pair with the existing ones.
+
+\begin{table}[htbp]
+\centering
+\tab{paired}
+\caption{Paired change in $\Pk$ between neighbouring ratios, in percentage points, with 95\% intervals, over the polygons
+both runs share. VR is the variance reduction from common random numbers: the variance of the difference under
+independent runs divided by its variance under common random numbers.}
+\label{tab:paired}
+\end{table}
+
+\paragraph{The same curve at $n = 7$ and $n = 8$.} Divided by the sphere value, the two curves have the same shape
+(Figure~\ref{fig:ratio}). The $n=8$ curve lies above the $n=7$ curve at every ratio, by 0.004 near the horn torus to 0.019
+at $r/R = 0.3$, about 3 standard errors at intermediate ratios. So relative to the sphere, the torus suppresses knotting
+slightly less at $n=8$. All ratios at one $n$ share the same sphere estimate, so part of this gap is a common offset.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.62\textwidth]{figures/fig_ratio.pdf}
+\caption{$\Pk$ on the torus divided by $\Pk$ on the sphere, with 95\% intervals.}
+\label{fig:ratio}
+\end{figure}
+
+\subsection{The limits $r/R \to 0$ and $r/R \to 1$}
+
+The two propositions below are our own derivation; we did not find them in the literature. Let $P_r$ denote the random
+polygon with vertices i.i.d.\ area uniform on the torus with $R = 1$ and tube radius $r$.
+
+\begin{proposition}[thin torus limit]\label{prop:thin}
+For every knot type $K$, $P(P_r \text{ has type } K) \to P(C \text{ has type } K)$ as $r \to 0$. Here $C$ is the polygon with
+vertices $(\cos\Theta_i, \sin\Theta_i, \sin\Phi_i)$, where $\Theta_i, \Phi_i$ are i.i.d.\ uniform on $[0, 2\pi)$: points
+on the unit cylinder whose heights follow the arcsine law on $[-1, 1]$.
+\end{proposition}
+
+\begin{proof}[Proof sketch]
+Couple all $r$ by inverse CDF sampling: $\Theta_i = 2\pi U_i$ and $\Phi_{r,i} = F_r^{-1}(V_i)$ with
+$F_r(\varphi) = (\varphi + r\sin\varphi)/(2\pi)$. The linear map $(x, y, z) \mapsto (x, y, z/r)$ has positive determinant,
+so it preserves knot type. It sends vertex $i$ of $P_r$ to
+$\bigl((1 + r\cos\Phi_{r,i})\cos\Theta_i,\ (1 + r\cos\Phi_{r,i})\sin\Theta_i,\ \sin\Phi_{r,i}\bigr)$. As $r \to 0$,
+$F_r \to F_0$ uniformly, so $\Phi_{r,i} \to 2\pi V_i$, and these vertices converge to those of $C$. Four vertices of $C$
+are coplanar with probability zero, so $C$ is almost surely embedded. Knot type is constant on a neighborhood of an
+embedded polygon, so $P_r$ and $C$ have the same type for all small $r$, almost surely. Dominated convergence finishes the
+proof.
+\end{proof}
+
+\begin{proposition}[continuity in shape]\label{prop:cont}
+For every knot type $K$, $r \mapsto P(P_r \text{ has type } K)$ is continuous on $(0, 1]$. In particular the horn torus
+value is the limit as $r \to 1$.
+\end{proposition}
+
+\begin{proof}[Proof sketch]
+For $r \le 1$, $F_r$ is strictly increasing, so with the same coupling the vertices of $P_r$ depend continuously on $r$,
+including at $r = 1$. At any fixed $r_0 \in (0, 1]$ the polygon is almost surely embedded; at the horn torus a vertex hits
+the singular point with probability zero. The argument then finishes as in Proposition~\ref{prop:thin}.
+\end{proof}
+
+\paragraph{Numerical check of Proposition~\ref{prop:thin}.} We fed the uniforms of the torus runs through the cylinder
+map, so the comparison is paired. The cylinder model gives $\Pk = 1.647$ [1.631, 1.663] at $n=7$ and 3.396 [3.385, 3.407]
+at $n=8$. The paired difference from the torus at $r/R = 0.01$ is $+0.0007$ percentage points [$-0.0049$, $0.0064$] at
+$n=7$ and $+0.0027$ [$-0.0014$, $0.0069$] at $n=8$. The knotted status differs in only 0.21\% and 0.45\% of the paired
+polygons, flipping both ways. The flattening of the curve near $r/R = 0$ in Figure~\ref{fig:torus} is this convergence. Rescaling
+the heights does not change knot types, so the limit depends only on the arcsine shape of the height distribution.
+
+\subsection{Relative frequency of each knot type}
+
+Tables~\ref{tab:torus7}, \ref{tab:torus8a} and~\ref{tab:torus8b} give $P(K)$ along the sweep. Table~\ref{tab:torusshares}
+gives the composition of the knotted polygons. The composition moves together with $\Pk$. At $n=8$, the share of $4_1$
+among knots is 7.18\% at $r/R = 0.01$, falls to 6.88\% at $0.5$, and rises to 7.44\% at the horn torus; $5_1$, $5_2$ and
+the knots with 6 or more crossings follow the same pattern. For $4_1$ the intervals at $r/R = 0.5$ and $1$ do not overlap. At $n=7$ the $4_1$ share varies between 3.62\% and 3.91\%
+with overlapping intervals. The sphere, which has the highest $\Pk$, also has the largest shares of $4_1$, $5_1$ and $5_2$ and the smallest trefoil
+share (Table~\ref{tab:torusshares}, last row). Across the surfaces at $n=8$, a higher $\Pk$ goes together with a
+smaller trefoil share.
+
+\begin{table}[htbp]
+\centering
+\tab{torus_types_n7}
+\caption{$P(K)$ (\%) on the torus at $n = 7$.}
+\label{tab:torus7}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\tab{torus_types_n8a}
+\caption{$P(K)$ (\%) on the torus at $n = 8$: trefoils and figure eight.}
+\label{tab:torus8a}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\tab{torus_types_n8b}
+\caption{$P(K)$ (\%) on the torus at $n = 8$: five crossing knots. Counts for the rarer types are in
+Appendix~\ref{app:counts}.}
+\label{tab:torus8b}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\tab{torus_shares}
+\caption{Composition of the knotted polygons on the torus, $P(K \mid \text{knotted})$ (\%), each knot pooled with its mirror
+image. The $n=7$ trefoil share is 100 minus the $4_1$ share.}
+\label{tab:torusshares}
+\end{table}
+
+\section{Question (iii): a pattern in $g$ at fixed shape}
+
+At $r/R = 0.5$ the ordering is sphere $>$ torus $\ge$ double torus $\ge$ triple torus, at both $n$
+(Table~\ref{tab:genusdiff}). The sphere to torus step (about 19\%) dominates. The further decrease from $g = 1$ to $g = 3$
+(2.1\% at $n=7$, 0.75\% at $n=8$) is a seventh to a twentieth of the 14\% to 15\% variation across torus shapes, and the
+composition
+of knots does not change for $g \ge 1$. So, at this shape, genus beyond 1 has a small effect and shape has a large one.
+
+Two limitations apply. First, the plan holds $g = 2, 3$ at the single ratio $r/R = 0.5$ with tangent circles, so the
+data cannot show whether the ordering holds at other shapes or other spacings of the holes. Second, the surfaces use
+independent random numbers, so differences between genera rest on separate intervals; the smaller effects need the
+sample sizes used here to be detected at all.
+
+\section{Monte Carlo procedure: outcomes}\label{sec:mc}
+
+\paragraph{Stopping rule.} At $n=7$ the rarest type is always $4_1$; each configuration stopped with 1,539 to 1,597
+figure eights, at 2.0 to 2.9 million polygons. At $n=8$ some knot with 6 or more crossings is always observed and never
+reaches 5\%, so every configuration ran to the cap of $10^7$. Table~\ref{tab:precision} lists the precision achieved.
+At the cap, $5_1$ and $5_1^*$ (individually about $1.2 \times 10^{-4}$ on the sphere and less on the other surfaces) end
+at 5.5\% to 7.1\% relative half width, slightly above the target. The 6 crossing knots, composites, $8_{19}$ and $8_{20}$
+are reported as counts with Wilson intervals, as the plan specifies.
+
+\begin{table}[htbp]
+\centering
+\tab{precision}
+\caption{Counts and relative half widths ($\text{half width}/\hat p$) achieved, across the configurations of each $n$.}
+\label{tab:precision}
+\end{table}
+
+\paragraph{Common random numbers.} The variance reduction for neighbouring differences in $\Pk$ ranges from 2.3 to 57.6
+(Table~\ref{tab:paired}). It is largest where the grid is dense near $r/R = 1$ and smallest for the widest step,
+$0.3 \to 0.5$. Without it, detecting the smaller steps would have needed between 2.3 and 58 times as many polygons.
+
+\section{Caveats}
+
+\begin{itemize}[leftmargin=*]
+  \item The precision rule is checked sequentially after each batch. The Wilson intervals are fixed-sample intervals at
+  the random stopping time, so 95\% is a nominal level; the stopping procedure does not guarantee exact 95\% coverage.
+  \item The stopping rule measures the rarest observed knot type. Types with count zero are excluded because relative
+  half width is undefined, so stopping does not guarantee the target precision for an unobserved rare type.
+  \item Each interval is a 95\% interval for one estimate. With several hundred intervals, a few will miss by chance; no
+  multiplicity correction is applied. The main conclusions rest on $p$ values far below 0.05.
+  \item The rare $n=8$ types (6 or more crossings, composites, $8_{19}$, $8_{20}$) have relative half widths of 20\% to
+  over 100\%. We draw no conclusions about how they depend on the surface.
+  \item Ratios to the sphere share one sphere estimate per $n$, so their errors are correlated along the sweep.
+  \item The genus family is one specific embedding (tangent unit circles); a different construction of the double and
+  triple torus could behave differently.
+  \item Classifying $c_2 = 0$ as unknotted relies on Calvo's classification of polygons with at most 8 edges.
+\end{itemize}
+
+\appendix
+\section{Raw counts}\label{app:counts}
+
+Counts per knot type; dividing by $m$ gives every estimate in this report. ``Double torus 0.5'' means $r/R = 0.5$.
+
+\begin{table}[htbp]
+\centering
+\tab{counts_n7}
+\caption{Counts at $n = 7$.}
+\end{table}
+
+\begin{landscape}
+\begin{table}[htbp]
+\centering
+\tab{counts_n8}
+\caption{Counts at $n = 8$ ($m = 10^7$ for every configuration).}
+\end{table}
+\end{landscape}
+
+\end{document}
